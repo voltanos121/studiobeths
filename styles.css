@@ -112,3 +112,6 @@ h1,h2,h3{letter-spacing:-.04em}
 .modal-panel{border-radius:22px}.testimonial-avatar{background:#edd1dd;color:#79405d}
 @media(max-width:1000px){.service-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){.service-grid{grid-template-columns:1fr}.hero-photo{border-width:6px}.payment-inner{gap:6px}.payment-note span{font-size:14px}.payment-note p{font-size:11px}.round-stamp{right:0}}
+
+/* Fotografias dos serviços inseridas via URL ou Supabase Storage. */
+.service-image{overflow:hidden}.service-image>img{width:100%;height:100%;object-fit:cover;display:block}

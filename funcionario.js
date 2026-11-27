@@ -13,6 +13,13 @@
   }[char]));
   const formatDate = value => new Date(`${value}T12:00:00`).toLocaleDateString("pt-BR");
   const formatTime = value => String(value || "").slice(0, 5);
+  // Carrega somente a imagem pública da marca; não altera a autenticação da equipe.
+  if(db)db.from("configuracoes").select("logo_url").limit(1).maybeSingle().then(({data,error})=>{
+    if(error||!data?.logo_url)return;
+    const u=String(data.logo_url).trim();
+    if((/^https:\/\//i.test(u)||(/^assets\/[a-z0-9_./-]+$/i.test(u)&&!u.includes(".."))))
+      document.querySelectorAll("[data-site-logo]").forEach(img=>img.src=u);
+  }).catch(()=>{});
   let activeUser = null;
   let busy = false;
 

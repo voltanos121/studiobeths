@@ -95,6 +95,20 @@
       : mapsUrl(address));
     $("#mapsButton").href = m; $("#mapOpen").href = m;
     $("#mapFrame").src = `https://maps.google.com/maps?q=${encodeURIComponent(address)}&output=embed`;
+    const imageSlots={logo_url:"[data-site-logo]",hero_image_url:"[data-site-hero]",sobre_image_url:"[data-site-sobre]",destaque_image_url:"[data-site-destaque]"};
+    for(const [name,selector] of Object.entries(imageSlots)){
+      const raw=String(settings[name]||"").trim();
+      if(!raw)continue;
+      const isLocal=/^assets\/[a-z0-9_./-]+$/i.test(raw)&&!raw.includes("..");
+      const isRemote=/^https:\/\//i.test(raw);
+      if(isLocal||isRemote)document.querySelectorAll(selector).forEach(img=>{img.src=raw;});
+    }
+    if(settings.logo_url){
+      const logo=String(settings.logo_url).trim();const favicon=$("#siteFavicon");
+      if(favicon&&(/^https:\/\//i.test(logo)||(/^assets\/[a-z0-9_./-]+$/i.test(logo)&&!logo.includes("..")))){
+        favicon.href=logo;favicon.removeAttribute("type");
+      }
+    }
     if(settings.descricao) $("#aboutText").textContent = settings.descricao;
     $("#contactHours").textContent = "Horários sob consulta. Confirme pelo WhatsApp ou consulte a agenda online.";
     if(settings.nome_estudio) document.title = `${settings.nome_estudio} | Nail Designer`;
@@ -140,7 +154,7 @@
   function serviceCard(s) {
     const image = s.imagem_url || "assets/manicure-rosada.jpg";
     const group = classifyService(s.nome);
-    return `<article class="service-card" data-service-group="${group}"><div class="service-image" style="background-image:url('${escapeAttr(image)}')"></div><h3>${escapeHtml(s.nome)}</h3><p>${escapeHtml(s.descricao || "Um cuidado especial pensado para você.")}</p><div class="service-meta"><span class="service-price">${money(s.preco)}</span><span class="service-duration">${Number(s.duracao_minutos || 30)} min <small>(estim.)</small></span></div><button class="button button-dark" data-book-service="${s.id}">Agendar este serviço ↗</button></article>`;
+    return `<article class="service-card" data-service-group="${group}"><div class="service-image"><img src="${escapeAttr(image)}" alt="${escapeAttr(s.nome)}" loading="lazy"></div><h3>${escapeHtml(s.nome)}</h3><p>${escapeHtml(s.descricao || "Um cuidado especial pensado para você.")}</p><div class="service-meta"><span class="service-price">${money(s.preco)}</span><span class="service-duration">${Number(s.duracao_minutos || 30)} min <small>(estim.)</small></span></div><button class="button button-dark" data-book-service="${s.id}">Agendar este serviço ↗</button></article>`;
   }
   function escapeHtml(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
   function escapeAttr(v){return escapeHtml(v).replace(/`/g,"&#96;");}

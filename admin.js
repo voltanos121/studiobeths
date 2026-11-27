@@ -1,8 +1,9 @@
 (() => {
  const cfg=window.STUDIO_CONFIG||{},configured=cfg.SUPABASE_URL&&!cfg.SUPABASE_URL.includes("COLE_AQUI")&&cfg.SUPABASE_ANON_KEY&&!cfg.SUPABASE_ANON_KEY.includes("COLE_AQUI");
  const db=configured&&window.supabase?window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY):null;
+ const media=window.BethMedia; if(media)media.init();
  const $=s=>document.querySelector(s), esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
- let currentView="dashboard",services=[],appointments=[],staffRows=[];
+ let currentView="dashboard",services=[],appointments=[],staffRows=[],galleryRows=[];
  const days=["Domingo","Segunda-feira","Terça-feira","Quarta-feira","Quinta-feira","Sexta-feira","Sábado"];
  const today=()=>{let d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`};
  function feedback(el,msg,error=true){el.textContent=msg;el.className="form-feedback "+(error?"error":"success")}
@@ -132,14 +133,51 @@
  });
  $("#appointmentSearch").addEventListener("input",e=>{let q=e.target.value.toLowerCase();$("#appointmentsTable").innerHTML=tableAppointments(appointments.filter(a=>(a.clientes?.nome||"").toLowerCase().includes(q)||(a.servicos?.nome||"").toLowerCase().includes(q)))});
  async function loadServices(){let {data,error}=await db.from("servicos").select("*").order("ordem").order("nome");if(error)return;services=data||[];$("#statServices").textContent=services.filter(s=>s.ativo).length;$("#servicesTable").innerHTML=services.length?`<table><thead><tr><th>Serviço</th><th>Preço</th><th>Duração</th><th>Status</th><th>Ações</th></tr></thead><tbody>${services.map(s=>`<tr><td>${esc(s.nome)}</td><td>${Number(s.preco).toLocaleString("pt-BR",{style:"currency",currency:"BRL"})}</td><td>${s.duracao_minutos} min</td><td>${s.ativo?"Ativo":"Inativo"}</td><td><button data-edit-service="${s.id}">Editar</button><button data-delete-service="${s.id}" ${s.ativo?"":"disabled title='Serviço já desativado'"}>${s.ativo?"Desativar":"Arquivado"}</button></td></tr>`).join("")}</tbody></table>`:"Nenhum serviço cadastrado."}
- $("#newService").addEventListener("click",()=>{const f=$("#serviceForm");f.reset();f.classList.remove("hidden");f.elements.id.value="";$("#serviceFormTitle").textContent="Novo serviço"});
+ $("#newService").addEventListener("click",()=>{const f=$("#serviceForm");f.reset();media.reset(f);f.classList.remove("hidden");f.elements.id.value="";$("#serviceFormTitle").textContent="Novo serviço"});
  $("#cancelService").addEventListener("click",()=>$("#serviceForm").classList.add("hidden"));
- document.addEventListener("click",e=>{let b=e.target.closest("[data-edit-service]");if(b){let s=services.find(x=>x.id===b.dataset.editService),f=$("#serviceForm");f.classList.remove("hidden");$("#serviceFormTitle").textContent="Editar serviço";Object.entries(s).forEach(([k,v])=>{if(f.elements[k]){if(f.elements[k].type==="checkbox")f.elements[k].checked=!!v;else f.elements[k].value=v??""}})}});
+ document.addEventListener("click",e=>{let b=e.target.closest("[data-edit-service]");if(b){let s=services.find(x=>x.id===b.dataset.editService),f=$("#serviceForm");f.classList.remove("hidden");$("#serviceFormTitle").textContent="Editar serviço";Object.entries(s).forEach(([k,v])=>{if(f.elements[k]){if(f.elements[k].type==="checkbox")f.elements[k].checked=!!v;else f.elements[k].value=v??""}});media.set(f,"imagem_url",s.imagem_url)}});
  document.addEventListener("click",async e=>{let b=e.target.closest("[data-delete-service]");if(b&&!b.disabled&&confirm("Desativar este serviço? O histórico dos agendamentos será preservado.")){let {error}=await db.from("servicos").update({ativo:false}).eq("id",b.dataset.deleteService);if(error)alert(error.message);loadServices()}});
- $("#serviceForm").addEventListener("submit",async e=>{e.preventDefault();let f=e.currentTarget,d=Object.fromEntries(new FormData(f));d.preco=Number(d.preco);d.duracao_minutos=Number(d.duracao_minutos);d.ordem=Number(d.ordem||0);d.ativo=f.elements.ativo.checked;let id=d.id;delete d.id;let q=id?db.from("servicos").update(d).eq("id",id):db.from("servicos").insert(d);let {error}=await q;if(error)alert(error.message);else{f.classList.add("hidden");loadServices()}});
- async function loadGallery(){let {data,error}=await db.from("galeria").select("*").order("ordem");if(error)return;$("#galleryAdminGrid").innerHTML=(data||[]).map(x=>`<article><img src="${esc(x.imagem_url)}" alt=""><p><b>${esc(x.titulo)}</b><br>${esc(x.categoria||"")}</p><button data-gallery-delete="${x.id}">Excluir</button><button data-gallery-toggle="${x.id}" data-active="${x.ativo}">${x.ativo?"Ocultar":"Publicar"}</button></article>`).join("")||"Galeria vazia."}
- $("#galleryForm").addEventListener("submit",async e=>{e.preventDefault();let f=e.currentTarget,d=Object.fromEntries(new FormData(f));const file=f.elements.image_file.files[0];if(file){if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>8*1024*1024){alert("Escolha uma imagem JPG, PNG ou WEBP de até 8 MB.");return}const safe=file.name.toLowerCase().replace(/[^a-z0-9.-]/g,"-");const path=`${Date.now()}-${safe}`;const {data:up,error:upError}=await db.storage.from("studio-beth-gallery").upload(path,file,{upsert:false,contentType:file.type});if(upError){alert("Falha no upload. Confira se o bucket studio-beth-gallery e suas políticas foram criados: "+upError.message);return}d.imagem_url=db.storage.from("studio-beth-gallery").getPublicUrl(up.path).data.publicUrl;}if(!d.imagem_url){alert("Selecione uma imagem ou informe uma URL.");return}delete d.image_file;d.ordem=Number(d.ordem||0);d.ativo=true;let {error}=await db.from("galeria").insert(d);if(error)alert(error.message);else{f.reset();loadGallery()}});
- document.addEventListener("click",async e=>{let del=e.target.closest("[data-gallery-delete]"),tog=e.target.closest("[data-gallery-toggle]");if(del&&confirm("Excluir imagem?")){let {error}=await db.from("galeria").delete().eq("id",del.dataset.galleryDelete);if(error)alert(error.message);loadGallery()}if(tog){let {error}=await db.from("galeria").update({ativo:tog.dataset.active!=="true"}).eq("id",tog.dataset.galleryToggle);if(error)alert(error.message);loadGallery()}});
+ $("#serviceForm").addEventListener("submit",async e=>{
+   e.preventDefault();const f=e.currentTarget,button=f.querySelector('button[type="submit"],button:not([type])');
+   if(button)button.disabled=true;
+   let uploaded=null;
+   try{
+     const d={nome:f.elements.nome.value.trim(),descricao:f.elements.descricao.value.trim(),preco:Number(f.elements.preco.value),duracao_minutos:Number(f.elements.duracao_minutos.value),ordem:Number(f.elements.ordem.value||0),ativo:f.elements.ativo.checked};
+     const saved=await media.resolve(f,"imagem_url","servicos",db);d.imagem_url=saved.url||null;uploaded=saved.path;
+     const id=f.elements.id.value;
+     const {error}=await (id?db.from("servicos").update(d).eq("id",id):db.from("servicos").insert(d));
+     if(error)throw error;
+     f.classList.add("hidden");f.reset();media.reset(f);await loadServices();
+   }catch(err){await media.rollback(db,uploaded);alert("Não foi possível salvar o serviço: "+err.message);}
+   finally{if(button)button.disabled=false;}
+ });
+ async function loadGallery(){
+   const {data,error}=await db.from("galeria").select("*").order("ordem").order("created_at");
+   if(error){$("#galleryAdminGrid").textContent="Não foi possível carregar a galeria: "+error.message;return;}
+   galleryRows=data||[];
+   $("#galleryAdminGrid").innerHTML=galleryRows.map(x=>`<article><img loading="lazy" src="${esc(x.imagem_url)}" alt="${esc(x.titulo)}"><p><b>${esc(x.titulo)}</b><br>${esc(x.categoria||"")}</p><button data-gallery-edit="${x.id}">Editar</button><button data-gallery-delete="${x.id}">Excluir</button><button data-gallery-toggle="${x.id}" data-active="${x.ativo}">${x.ativo?"Ocultar":"Publicar"}</button></article>`).join("")||"Galeria vazia.";
+ }
+ function resetGalleryForm(){const f=$("#galleryForm");f.reset();f.elements.id.value="";media.reset(f);$("#galleryFormTitle").textContent="Adicionar fotografia à galeria / inspirações";$("#cancelGalleryEdit").classList.add("hidden");}
+ $("#cancelGalleryEdit").addEventListener("click",resetGalleryForm);
+ $("#galleryForm").addEventListener("submit",async e=>{
+   e.preventDefault();const f=e.currentTarget,button=$("#gallerySaveButton");button.disabled=true;let uploaded=null;
+   try{
+     const image=await media.resolve(f,"imagem_url","galeria",db,{required:true});uploaded=image.path;
+     const d={titulo:f.elements.titulo.value.trim(),categoria:f.elements.categoria.value.trim(),descricao:f.elements.descricao.value.trim(),ordem:Number(f.elements.ordem.value||0),imagem_url:image.url};
+     const id=f.elements.id.value;
+     if(!id)d.ativo=true;
+     const {error}=await (id?db.from("galeria").update(d).eq("id",id):db.from("galeria").insert(d));
+     if(error)throw error;
+     resetGalleryForm();await loadGallery();
+   }catch(err){await media.rollback(db,uploaded);alert("Não foi possível salvar a galeria: "+err.message);}
+   finally{button.disabled=false;}
+ });
+ document.addEventListener("click",async e=>{
+   const edit=e.target.closest("[data-gallery-edit]"),del=e.target.closest("[data-gallery-delete]"),tog=e.target.closest("[data-gallery-toggle]");
+   if(edit){const g=galleryRows.find(x=>String(x.id)===edit.dataset.galleryEdit);if(!g)return;const f=$("#galleryForm");f.reset();Object.entries(g).forEach(([k,v])=>{if(f.elements[k]&&f.elements[k].type!=="file")f.elements[k].value=v??"";});media.set(f,"imagem_url",g.imagem_url);$("#galleryFormTitle").textContent="Editar imagem da galeria / inspirações";$("#cancelGalleryEdit").classList.remove("hidden");f.scrollIntoView({behavior:"smooth",block:"start"});}
+   if(del&&confirm("Excluir esta imagem da galeria?")){const {error}=await db.from("galeria").delete().eq("id",del.dataset.galleryDelete);if(error)alert(error.message);else await loadGallery();}
+   if(tog){const {error}=await db.from("galeria").update({ativo:tog.dataset.active!=="true"}).eq("id",tog.dataset.galleryToggle);if(error)alert(error.message);else await loadGallery();}
+ });
  // O profissional removido fica apenas para auditoria: não recebe reservas novas
  // nem consegue acessar o mural, mas mantém seus atendimentos e rendimentos históricos.
  let showArchivedStaff=false;
@@ -266,8 +304,31 @@
  $("#hoursForm").addEventListener("submit",async e=>{e.preventDefault();let f=e.currentTarget;for(let i=0;i<7;i++){let row={dia_semana:i,ativo:f.elements["active_"+i].checked,horario_inicio:f.elements["start_"+i].value,horario_fim:f.elements["end_"+i].value,intervalo_inicio:f.elements["break_start_"+i].value||null,intervalo_fim:f.elements["break_end_"+i].value||null};if(row.ativo&&row.horario_inicio>=row.horario_fim){alert("Confira os horários de "+days[i]);return}if((row.intervalo_inicio&&!row.intervalo_fim)||(!row.intervalo_inicio&&row.intervalo_fim)||(row.intervalo_inicio&&row.intervalo_fim&&row.intervalo_inicio>=row.intervalo_fim)){alert("Confira o intervalo de "+days[i]);return}let {error}=await db.from("disponibilidade_semanal").upsert(row,{onConflict:"dia_semana"});if(error){alert(error.message);return}}alert("Disponibilidade salva.");loadHours()});
  $("#blockForm").addEventListener("submit",async e=>{e.preventDefault();let f=e.currentTarget,d=Object.fromEntries(new FormData(f));d.dia_inteiro=f.elements.dia_inteiro.checked;if(d.dia_inteiro){d.horario_inicio=null;d.horario_fim=null}else if(!d.horario_inicio||!d.horario_fim||d.horario_inicio>=d.horario_fim){alert("Informe um intervalo válido.");return}let {error}=await db.from("bloqueios").insert(d);if(error)alert(error.message);else{f.reset();loadHours()}});
  document.addEventListener("click",async e=>{let b=e.target.closest("[data-block-delete]");if(b&&confirm("Remover bloqueio?")){let {error}=await db.from("bloqueios").delete().eq("id",b.dataset.blockDelete);if(error)alert(error.message);loadHours()}});
- async function loadSettings(){let {data,error}=await db.from("configuracoes").select("*").limit(1).maybeSingle();if(error)return;let f=$("#settingsForm");if(data)Object.entries(data).forEach(([k,v])=>{if(f.elements[k])f.elements[k].value=v??""})}
- $("#settingsForm").addEventListener("submit",async e=>{e.preventDefault();let d=Object.fromEntries(new FormData(e.currentTarget));let {data:old}=await db.from("configuracoes").select("id").limit(1).maybeSingle();let q=old?db.from("configuracoes").update(d).eq("id",old.id):db.from("configuracoes").insert(d);let {error}=await q;if(error)alert(error.message);else alert("Configurações atualizadas com sucesso.")});
+ async function loadSettings(){
+   const {data,error}=await db.from("configuracoes").select("*").limit(1).maybeSingle();
+   if(error){alert("Não foi possível carregar configurações: "+error.message);return;}
+   const f=$("#settingsForm");
+   if(data){for(const [k,v] of Object.entries(data)){if(f.elements[k] && f.elements[k].type!=="file")f.elements[k].value=v??"";}}
+   for(const key of ["logo_url","hero_image_url","sobre_image_url","destaque_image_url"]){media.set(f,key,data?.[key]||"");}
+   if(data?.logo_url){try{document.querySelectorAll("[data-site-logo]").forEach(el=>el.src=media.allowedImage(data.logo_url));}catch(_){}}
+ }
+ $("#settingsForm").addEventListener("submit",async e=>{
+   e.preventDefault();const f=e.currentTarget,button=$("#settingsSaveButton");button.disabled=true;const uploaded=[];
+   try{
+     const d={};for(const k of ["nome_estudio","descricao","whatsapp","telefone","endereco","link_maps","instagram"]){d[k]=f.elements[k].value.trim()||null;}
+     for(const [key,folder] of [["logo_url","logo"],["hero_image_url","capa"],["sobre_image_url","sobre"],["destaque_image_url","destaque"]]){
+       const result=await media.resolve(f,key,"configuracoes/"+folder,db);d[key]=result.url||null;if(result.path)uploaded.push(result.path);
+     }
+     const {data:old,error:findError}=await db.from("configuracoes").select("id").limit(1).maybeSingle();
+     if(findError)throw findError;
+     const {error}=await (old?db.from("configuracoes").update(d).eq("id",old.id):db.from("configuracoes").insert(d));
+     if(error)throw error;
+     for(const key of ["logo_url","hero_image_url","sobre_image_url","destaque_image_url"])media.set(f,key,d[key]);
+     if(d.logo_url)document.querySelectorAll("[data-site-logo]").forEach(el=>el.src=d.logo_url);
+     alert("Configurações e imagens atualizadas com sucesso.");
+   }catch(err){for(const path of uploaded)await media.rollback(db,path);alert("Não foi possível salvar as configurações: "+err.message+". Se o erro mencionar coluna inexistente, execute a migração SQL de imagens.");}
+   finally{button.disabled=false;}
+ });
 
  // Recupera o erro que o Supabase não mostra automaticamente ao retornar HTTP 4xx/5xx.
  async function describeEdgeError(error){
@@ -345,5 +406,10 @@
    }
  });
 
+ // Mantém o logotipo editável também no painel administrativo.
+ if(db)db.from("configuracoes").select("logo_url").limit(1).maybeSingle().then(({data,error})=>{
+   if(error||!data?.logo_url)return;
+   try {const url=media.allowedImage(data.logo_url);document.querySelectorAll("[data-site-logo]").forEach(el=>el.src=url);}catch(_){}
+ }).catch(()=>{});
  checkSession();
 })();
