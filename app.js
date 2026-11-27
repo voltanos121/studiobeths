@@ -13,19 +13,46 @@
   const fotoServicoPorNome = {"Unhas de gel": "https://images.pexels.com/photos/9099607/pexels-photo-9099607.jpeg?auto=compress&cs=tinysrgb&w=1200&q=80", "Unhas de fibra": "https://images.pexels.com/photos/35031987/pexels-photo-35031987.jpeg?auto=compress&cs=tinysrgb&w=1200&q=80", "Manutenção (gel)": "https://images.pexels.com/photos/6135675/pexels-photo-6135675.jpeg?auto=compress&cs=tinysrgb&w=1200&q=80", "Manutenção (fibra)": "https://images.pexels.com/photos/6135680/pexels-photo-6135680.jpeg?auto=compress&cs=tinysrgb&w=1200&q=80", "Banho de gel": "https://images.pexels.com/photos/4677854/pexels-photo-4677854.jpeg?auto=compress&cs=tinysrgb&w=1200&q=80", "Esmaltação em gel": "https://images.pexels.com/photos/10592995/pexels-photo-10592995.jpeg?auto=compress&cs=tinysrgb&w=1200&q=80", "Spa dos pés": "https://images.pexels.com/photos/19695950/pexels-photo-19695950.jpeg?auto=compress&cs=tinysrgb&w=1200&q=80", "Pé e mão": "https://images.pexels.com/photos/34930135/pexels-photo-34930135.jpeg?auto=compress&cs=tinysrgb&w=1200&q=80", "Mão": "https://images.pexels.com/photos/4677845/pexels-photo-4677845.jpeg?auto=compress&cs=tinysrgb&w=1200&q=80", "Pé": "https://images.pexels.com/photos/34930123/pexels-photo-34930123.jpeg?auto=compress&cs=tinysrgb&w=1200&q=80", "Pé e mão c/ francesinha": "https://images.pexels.com/photos/13038494/pexels-photo-13038494.jpeg?auto=compress&cs=tinysrgb&w=1200&q=80", "Pé c/ francesinha": "https://images.pexels.com/photos/17056221/pexels-photo-17056221.jpeg?auto=compress&cs=tinysrgb&w=1200&q=80", "Mão c/ francesinha": "https://images.pexels.com/photos/34997562/pexels-photo-34997562.jpeg?auto=compress&cs=tinysrgb&w=1200&q=80", "Mão c/ esmaltação em gel": "https://images.pexels.com/photos/34930151/pexels-photo-34930151.jpeg?auto=compress&cs=tinysrgb&w=1200&q=80"};
   const fotoGaleriaPorTitulo = {"Unhas de gel e delicadeza": "https://images.pexels.com/photos/8377206/pexels-photo-8377206.jpeg?auto=compress&cs=tinysrgb&w=1200&q=80", "Francesinha romântica": "https://images.pexels.com/photos/34997562/pexels-photo-34997562.jpeg?auto=compress&cs=tinysrgb&w=1200&q=80", "Aplicação de gel": "https://images.pexels.com/photos/4677854/pexels-photo-4677854.jpeg?auto=compress&cs=tinysrgb&w=1200&q=80", "Ambiente de beleza": "https://images.pexels.com/photos/19321234/pexels-photo-19321234.jpeg?auto=compress&cs=tinysrgb&w=1200&q=80", "Rosa nude": "https://images.pexels.com/photos/12355638/pexels-photo-12355638.jpeg?auto=compress&cs=tinysrgb&w=1200&q=80", "Momento de autocuidado": "https://images.pexels.com/photos/34930127/pexels-photo-34930127.jpeg?auto=compress&cs=tinysrgb&w=1200&q=80", "Unhas delicadas": "https://images.pexels.com/photos/8377206/pexels-photo-8377206.jpeg?auto=compress&cs=tinysrgb&w=1200&q=80", "Francesinha e elegância": "https://images.pexels.com/photos/34997562/pexels-photo-34997562.jpeg?auto=compress&cs=tinysrgb&w=1200&q=80", "Ritual de beleza": "https://images.pexels.com/photos/19321234/pexels-photo-19321234.jpeg?auto=compress&cs=tinysrgb&w=1200&q=80", "Nude e rose gold": "https://images.pexels.com/photos/12355638/pexels-photo-12355638.jpeg?auto=compress&cs=tinysrgb&w=1200&q=80", "Cuidado para os pés": "https://images.pexels.com/photos/34930127/pexels-photo-34930127.jpeg?auto=compress&cs=tinysrgb&w=1200&q=80"};
   const fotoPadraoPorCaminho = {"assets/hero-unhas-rosas.jpg": "https://images.pexels.com/photos/8377206/pexels-photo-8377206.jpeg?auto=compress&cs=tinysrgb&w=1200&q=80", "assets/francesinha-delicada.jpg": "https://images.pexels.com/photos/34930140/pexels-photo-34930140.jpeg?auto=compress&cs=tinysrgb&w=1200&q=80", "assets/aplicacao-gel.jpg": "https://images.pexels.com/photos/4677854/pexels-photo-4677854.jpeg?auto=compress&cs=tinysrgb&w=1200&q=80", "assets/espaco-esmaltes.jpg": "https://images.pexels.com/photos/19321234/pexels-photo-19321234.jpeg?auto=compress&cs=tinysrgb&w=1200&q=80"};
+  // O script de download preenche este mapa se as fotografias forem baixadas localmente.
+  const pexelsMirror = {};
+  const resolverFotoDeBanco = url => pexelsMirror[url] || url;
   function imagemServico(s){
     const valor=String(s.imagem_url||'').trim();
-    return (!valor || imagensPadraoAntigas.has(valor)) && fotoServicoPorNome[s.nome]
-      ? fotoServicoPorNome[s.nome] : (valor || "https://images.pexels.com/photos/4677845/pexels-photo-4677845.jpeg?auto=compress&cs=tinysrgb&w=1200&q=80");
+    return resolverFotoDeBanco((!valor || imagensPadraoAntigas.has(valor)) && fotoServicoPorNome[s.nome]
+      ? fotoServicoPorNome[s.nome] : (valor || "https://images.pexels.com/photos/4677845/pexels-photo-4677845.jpeg?auto=compress&cs=tinysrgb&w=1200&q=80"));
   }
   function imagemGaleria(g){
     const valor=String(g.imagem_url||'').trim();
-    return imagensPadraoAntigas.has(valor) && fotoGaleriaPorTitulo[g.titulo]
-      ? fotoGaleriaPorTitulo[g.titulo] : valor;
+    return resolverFotoDeBanco(imagensPadraoAntigas.has(valor) && fotoGaleriaPorTitulo[g.titulo]
+      ? fotoGaleriaPorTitulo[g.titulo] : valor);
   }
   function imagemConfiguracao(valor){
-    return fotoPadraoPorCaminho[String(valor||'').trim()]||valor;
+    return resolverFotoDeBanco(fotoPadraoPorCaminho[String(valor||'').trim()]||valor);
   }
+
+  // Evita blocos vazios quando uma fotografia externa deixa de estar disponível.
+  // Não substitui as fotos autorais nem inventa resultados de procedimentos.
+  function installImageFallbacks(){
+    function handleUnavailable(img){
+      if(!(img instanceof HTMLImageElement) || img.dataset.fallbackApplied === "true")return;
+      const src=img.getAttribute("src")||"";
+      if(!src)return;
+      img.dataset.fallbackApplied="true";
+      img.style.display="none";
+      const label=document.createElement("span");
+      label.className="media-unavailable";
+      label.setAttribute("role","status");
+      label.textContent="Fotografia indisponível no momento";
+      img.insertAdjacentElement("afterend",label);
+    }
+    document.addEventListener("error",e=>{
+      if(e.target instanceof HTMLImageElement)handleUnavailable(e.target);
+    },true);
+    document.querySelectorAll("img").forEach(img=>{
+      if(img.complete && img.naturalWidth===0)handleUnavailable(img);
+    });
+  }
+  installImageFallbacks();
 
   let services = [], staffMembers = [], selectedSlot = null, settings = {};
   // A vitrine ilustrativa permanece acessível antes da configuração do novo Supabase.

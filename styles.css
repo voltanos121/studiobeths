@@ -162,3 +162,15 @@ h1,h2,h3{letter-spacing:-.04em}
 /* Fotografias reais de banco: adaptação para vários formatos de tela */
 .service-image img,.hero-photo img,.intro-visual>img,.feature-banner-photo img,.booking-side-image img{object-fit:cover;object-position:center;display:block;}
 .gallery-caption small{font-size:.72em;opacity:.8;display:inline-block;margin-top:4px;}
+
+/* Fallback acessível quando uma fotografia (sobretudo externa) sai do ar. */
+.media-unavailable {
+  display:flex; align-items:center; justify-content:center;
+  padding:1.75rem; min-height:180px; width:100%;
+  background:#f5e6ea; color:#633c4e;
+  border:1px solid rgba(122,67,91,.18);
+  border-radius:inherit; text-align:center;
+  font-size:.91rem; font-weight:600; line-height:1.4;
+}
+.hero-photo .media-unavailable, .intro-visual .media-unavailable,
+.feature-banner-photo .media-unavailable {min-height:320px; height:100%;}
