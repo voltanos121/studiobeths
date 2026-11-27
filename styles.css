@@ -115,3 +115,50 @@ h1,h2,h3{letter-spacing:-.04em}
 
 /* Fotografias dos serviços inseridas via URL ou Supabase Storage. */
 .service-image{overflow:hidden}.service-image>img{width:100%;height:100%;object-fit:cover;display:block}
+
+
+/* Galeria: comparações reais de procedimentos agrupadas em pares antes/depois */
+.before-after-section { margin: 0 0 clamp(32px,5vw,55px); }
+.before-after-section[hidden],.gallery-grid[hidden],.gallery-grid .gallery-item[hidden] { display:none!important; }
+.before-after-heading { display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;margin:0 0 19px; }
+.before-after-heading .eyebrow { flex-basis:100%;margin-bottom:2px;color:#9e5478;font-size:11px;letter-spacing:.18em; }
+.before-after-heading h3 { font-family:var(--serif);font-size:clamp(26px,3vw,35px);font-weight:400;color:#5c344b;margin:0;line-height:1.15; }
+.before-after-heading h3 em { color:#b77891; }
+.before-after-heading p { margin:0 0 0 auto;max-width:450px;color:#896c7c;font-size:12px;line-height:1.6; }
+.before-after-grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px; }
+.before-after-card { min-width:0;padding:18px;background:#fff;border:1px solid #e9ccd9;border-radius:19px;box-shadow:0 12px 34px rgba(130,68,92,.07); }
+.before-after-card-heading { display:flex;align-items:center;gap:12px;margin-bottom:17px; }
+.before-after-card-heading>div>span { color:#ab7187;font-size:9px;font-weight:700;letter-spacing:.16em; }
+.before-after-card-heading h4 { margin:3px 0 0;color:#63344e;font-family:var(--serif);font-size:clamp(20px,2.3vw,27px);font-weight:500; }
+.comparison-icon { display:grid;place-items:center;width:35px;height:35px;flex:0 0 auto;border-radius:50%;background:#faedf2;color:#a35b7a;font-size:21px; }
+.before-after-photos { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px; }
+.before-after-photo { min-width:0;margin:0; }
+.before-after-photo a { display:block;position:relative;overflow:hidden;border:1px solid #ecdbe2;border-radius:13px;background:#f9f0f3;text-decoration:none; }
+.before-after-photo img { display:block;width:100%;height:clamp(235px,29vw,390px);object-fit:contain;object-position:center;transition:transform .25s ease; }
+.before-after-photo a:hover img { transform:scale(1.025); }
+.before-after-photo a:focus-visible { outline:3px solid #8c496a;outline-offset:2px; }
+.before-after-label { position:absolute;top:10px;left:10px;z-index:1;background:rgba(77,43,60,.92);color:#fff;padding:7px 13px;border-radius:100px;font-size:11px;font-weight:700;letter-spacing:.02em;box-shadow:0 4px 14px #0002; }
+.before-after-label.after { background:rgba(155,72,112,.95); }
+.before-after-footnote { margin:12px 2px 0;color:#977b8a;font-size:11px;line-height:1.4; }
+.gallery-filters .filter { cursor:pointer; }
+@media(max-width:900px){
+  .before-after-grid { grid-template-columns:1fr;max-width:700px;margin:0 auto; }
+  .before-after-card { padding:17px; }
+  .before-after-photo img { height:clamp(260px,45vw,470px); }
+  .before-after-heading { display:block; }
+  .before-after-heading p { margin:9px 0 0; }
+}
+@media(max-width:620px){
+  .before-after-grid { gap:15px; }
+  .before-after-photos { gap:8px; }
+  .before-after-photo img { height:clamp(215px,68vw,310px); }
+  .before-after-card { padding:12px;border-radius:15px; }
+  .before-after-card-heading { margin:4px 4px 13px; }
+  .before-after-label { top:7px;left:7px;padding:6px 10px;font-size:10px; }
+  .before-after-heading p { font-size:12px; }
+}
+@media(prefers-reduced-motion:reduce){.before-after-photo img{transition:none}.before-after-photo a:hover img{transform:none}}
+
+/* Fotografias reais de banco: adaptação para vários formatos de tela */
+.service-image img,.hero-photo img,.intro-visual>img,.feature-banner-photo img,.booking-side-image img{object-fit:cover;object-position:center;display:block;}
+.gallery-caption small{font-size:.72em;opacity:.8;display:inline-block;margin-top:4px;}

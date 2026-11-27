@@ -6,32 +6,53 @@
   const $ = s => document.querySelector(s);
   const money = v => Number(v || 0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
   const phoneDigits = v => String(v || "").replace(/\D/g,"");
+
+  // Fotos de bancos de imagens verificadas; substituir apenas imagens-padrão antigas.
+  // Nunca substitui imagens personalizadas pela administradora no Supabase.
+  const imagensPadraoAntigas = new Set(["assets/alongamento-fibra.jpg", "assets/aplicacao-gel.jpg", "assets/espaco-esmaltes.jpg", "assets/francesinha-delicada.jpg", "assets/hero-unhas-rosas.jpg", "assets/manicure-rosada.jpg", "assets/spa-esmaltes.jpg"]);
+  const fotoServicoPorNome = {"Unhas de gel": "https://images.pexels.com/photos/9099607/pexels-photo-9099607.jpeg?auto=compress&cs=tinysrgb&w=1200&q=80", "Unhas de fibra": "https://images.pexels.com/photos/35031987/pexels-photo-35031987.jpeg?auto=compress&cs=tinysrgb&w=1200&q=80", "Manutenção (gel)": "https://images.pexels.com/photos/6135675/pexels-photo-6135675.jpeg?auto=compress&cs=tinysrgb&w=1200&q=80", "Manutenção (fibra)": "https://images.pexels.com/photos/6135680/pexels-photo-6135680.jpeg?auto=compress&cs=tinysrgb&w=1200&q=80", "Banho de gel": "https://images.pexels.com/photos/4677854/pexels-photo-4677854.jpeg?auto=compress&cs=tinysrgb&w=1200&q=80", "Esmaltação em gel": "https://images.pexels.com/photos/10592995/pexels-photo-10592995.jpeg?auto=compress&cs=tinysrgb&w=1200&q=80", "Spa dos pés": "https://images.pexels.com/photos/19695950/pexels-photo-19695950.jpeg?auto=compress&cs=tinysrgb&w=1200&q=80", "Pé e mão": "https://images.pexels.com/photos/34930135/pexels-photo-34930135.jpeg?auto=compress&cs=tinysrgb&w=1200&q=80", "Mão": "https://images.pexels.com/photos/4677845/pexels-photo-4677845.jpeg?auto=compress&cs=tinysrgb&w=1200&q=80", "Pé": "https://images.pexels.com/photos/34930123/pexels-photo-34930123.jpeg?auto=compress&cs=tinysrgb&w=1200&q=80", "Pé e mão c/ francesinha": "https://images.pexels.com/photos/13038494/pexels-photo-13038494.jpeg?auto=compress&cs=tinysrgb&w=1200&q=80", "Pé c/ francesinha": "https://images.pexels.com/photos/17056221/pexels-photo-17056221.jpeg?auto=compress&cs=tinysrgb&w=1200&q=80", "Mão c/ francesinha": "https://images.pexels.com/photos/34997562/pexels-photo-34997562.jpeg?auto=compress&cs=tinysrgb&w=1200&q=80", "Mão c/ esmaltação em gel": "https://images.pexels.com/photos/34930151/pexels-photo-34930151.jpeg?auto=compress&cs=tinysrgb&w=1200&q=80"};
+  const fotoGaleriaPorTitulo = {"Unhas de gel e delicadeza": "https://images.pexels.com/photos/8377206/pexels-photo-8377206.jpeg?auto=compress&cs=tinysrgb&w=1200&q=80", "Francesinha romântica": "https://images.pexels.com/photos/34997562/pexels-photo-34997562.jpeg?auto=compress&cs=tinysrgb&w=1200&q=80", "Aplicação de gel": "https://images.pexels.com/photos/4677854/pexels-photo-4677854.jpeg?auto=compress&cs=tinysrgb&w=1200&q=80", "Ambiente de beleza": "https://images.pexels.com/photos/19321234/pexels-photo-19321234.jpeg?auto=compress&cs=tinysrgb&w=1200&q=80", "Rosa nude": "https://images.pexels.com/photos/12355638/pexels-photo-12355638.jpeg?auto=compress&cs=tinysrgb&w=1200&q=80", "Momento de autocuidado": "https://images.pexels.com/photos/34930127/pexels-photo-34930127.jpeg?auto=compress&cs=tinysrgb&w=1200&q=80", "Unhas delicadas": "https://images.pexels.com/photos/8377206/pexels-photo-8377206.jpeg?auto=compress&cs=tinysrgb&w=1200&q=80", "Francesinha e elegância": "https://images.pexels.com/photos/34997562/pexels-photo-34997562.jpeg?auto=compress&cs=tinysrgb&w=1200&q=80", "Ritual de beleza": "https://images.pexels.com/photos/19321234/pexels-photo-19321234.jpeg?auto=compress&cs=tinysrgb&w=1200&q=80", "Nude e rose gold": "https://images.pexels.com/photos/12355638/pexels-photo-12355638.jpeg?auto=compress&cs=tinysrgb&w=1200&q=80", "Cuidado para os pés": "https://images.pexels.com/photos/34930127/pexels-photo-34930127.jpeg?auto=compress&cs=tinysrgb&w=1200&q=80"};
+  const fotoPadraoPorCaminho = {"assets/hero-unhas-rosas.jpg": "https://images.pexels.com/photos/8377206/pexels-photo-8377206.jpeg?auto=compress&cs=tinysrgb&w=1200&q=80", "assets/francesinha-delicada.jpg": "https://images.pexels.com/photos/34930140/pexels-photo-34930140.jpeg?auto=compress&cs=tinysrgb&w=1200&q=80", "assets/aplicacao-gel.jpg": "https://images.pexels.com/photos/4677854/pexels-photo-4677854.jpeg?auto=compress&cs=tinysrgb&w=1200&q=80", "assets/espaco-esmaltes.jpg": "https://images.pexels.com/photos/19321234/pexels-photo-19321234.jpeg?auto=compress&cs=tinysrgb&w=1200&q=80"};
+  function imagemServico(s){
+    const valor=String(s.imagem_url||'').trim();
+    return (!valor || imagensPadraoAntigas.has(valor)) && fotoServicoPorNome[s.nome]
+      ? fotoServicoPorNome[s.nome] : (valor || "https://images.pexels.com/photos/4677845/pexels-photo-4677845.jpeg?auto=compress&cs=tinysrgb&w=1200&q=80");
+  }
+  function imagemGaleria(g){
+    const valor=String(g.imagem_url||'').trim();
+    return imagensPadraoAntigas.has(valor) && fotoGaleriaPorTitulo[g.titulo]
+      ? fotoGaleriaPorTitulo[g.titulo] : valor;
+  }
+  function imagemConfiguracao(valor){
+    return fotoPadraoPorCaminho[String(valor||'').trim()]||valor;
+  }
+
   let services = [], staffMembers = [], selectedSlot = null, settings = {};
   // A vitrine ilustrativa permanece acessível antes da configuração do novo Supabase.
   // Apenas o agendamento real depende do banco e não é simulado.
   const previewServices = [
-    {"id": "preview-1", "nome": "Unhas de gel", "descricao": "Modelagem e acabamento em gel.", "preco": 120, "duracao_minutos": 120, "imagem_url": "assets/hero-unhas-rosas.jpg", "categoria": "alongamento"},
-    {"id": "preview-2", "nome": "Unhas de fibra", "descricao": "Alongamento em fibra com acabamento personalizado.", "preco": 160, "duracao_minutos": 150, "imagem_url": "assets/alongamento-fibra.jpg", "categoria": "alongamento"},
-    {"id": "preview-3", "nome": "Manutenção (gel)", "descricao": "Manutenção das unhas de gel.", "preco": 80, "duracao_minutos": 90, "imagem_url": "assets/aplicacao-gel.jpg", "categoria": "alongamento"},
-    {"id": "preview-4", "nome": "Manutenção (fibra)", "descricao": "Manutenção de alongamento em fibra.", "preco": 100, "duracao_minutos": 120, "imagem_url": "assets/francesinha-delicada.jpg", "categoria": "alongamento"},
-    {"id": "preview-5", "nome": "Banho de gel", "descricao": "Camada de gel para acabamento e proteção.", "preco": 70, "duracao_minutos": 90, "imagem_url": "assets/aplicacao-gel.jpg", "categoria": "alongamento"},
-    {"id": "preview-6", "nome": "Esmaltação em gel", "descricao": "Esmaltação com acabamento em gel.", "preco": 30, "duracao_minutos": 60, "imagem_url": "assets/manicure-rosada.jpg", "categoria": "manicure"},
-    {"id": "preview-7", "nome": "Spa dos pés", "descricao": "Cuidado e bem-estar para os pés.", "preco": 90, "duracao_minutos": 90, "imagem_url": "assets/spa-esmaltes.jpg", "categoria": "spa"},
-    {"id": "preview-8", "nome": "Pé e mão", "descricao": "Cuidados clássicos para unhas dos pés e das mãos.", "preco": 45, "duracao_minutos": 90, "imagem_url": "assets/manicure-rosada.jpg", "categoria": "manicure"},
-    {"id": "preview-9", "nome": "Mão", "descricao": "Manicure tradicional.", "preco": 26, "duracao_minutos": 60, "imagem_url": "assets/francesinha-delicada.jpg", "categoria": "manicure"},
-    {"id": "preview-10", "nome": "Pé", "descricao": "Pedicure tradicional.", "preco": 28, "duracao_minutos": 60, "imagem_url": "assets/spa-esmaltes.jpg", "categoria": "manicure"},
-    {"id": "preview-11", "nome": "Pé e mão c/ francesinha", "descricao": "Manicure e pedicure com francesinha.", "preco": 50, "duracao_minutos": 90, "imagem_url": "assets/francesinha-delicada.jpg", "categoria": "manicure"},
-    {"id": "preview-12", "nome": "Pé c/ francesinha", "descricao": "Pedicure com francesinha.", "preco": 33, "duracao_minutos": 60, "imagem_url": "assets/spa-esmaltes.jpg", "categoria": "manicure"},
-    {"id": "preview-13", "nome": "Mão c/ francesinha", "descricao": "Manicure com francesinha.", "preco": 31, "duracao_minutos": 60, "imagem_url": "assets/francesinha-delicada.jpg", "categoria": "manicure"},
-    {"id": "preview-14", "nome": "Mão c/ esmaltação em gel", "descricao": "Manicure com esmaltação em gel.", "preco": 50, "duracao_minutos": 60, "imagem_url": "assets/hero-unhas-rosas.jpg", "categoria": "manicure"}
+    {"id": "preview-1", "nome": "Unhas de gel", "descricao": "Modelagem e acabamento em gel.", "preco": 120, "duracao_minutos": 120, "imagem_url": "https://images.pexels.com/photos/9099607/pexels-photo-9099607.jpeg?auto=compress&cs=tinysrgb&w=1200&q=80", "categoria": "alongamento"},
+    {"id": "preview-2", "nome": "Unhas de fibra", "descricao": "Alongamento em fibra com acabamento personalizado.", "preco": 160, "duracao_minutos": 150, "imagem_url": "https://images.pexels.com/photos/35031987/pexels-photo-35031987.jpeg?auto=compress&cs=tinysrgb&w=1200&q=80", "categoria": "alongamento"},
+    {"id": "preview-3", "nome": "Manutenção (gel)", "descricao": "Manutenção das unhas de gel.", "preco": 80, "duracao_minutos": 90, "imagem_url": "https://images.pexels.com/photos/6135675/pexels-photo-6135675.jpeg?auto=compress&cs=tinysrgb&w=1200&q=80", "categoria": "alongamento"},
+    {"id": "preview-4", "nome": "Manutenção (fibra)", "descricao": "Manutenção de alongamento em fibra.", "preco": 100, "duracao_minutos": 120, "imagem_url": "https://images.pexels.com/photos/6135680/pexels-photo-6135680.jpeg?auto=compress&cs=tinysrgb&w=1200&q=80", "categoria": "alongamento"},
+    {"id": "preview-5", "nome": "Banho de gel", "descricao": "Camada de gel para acabamento e proteção.", "preco": 70, "duracao_minutos": 90, "imagem_url": "https://images.pexels.com/photos/4677854/pexels-photo-4677854.jpeg?auto=compress&cs=tinysrgb&w=1200&q=80", "categoria": "alongamento"},
+    {"id": "preview-6", "nome": "Esmaltação em gel", "descricao": "Esmaltação com acabamento em gel.", "preco": 30, "duracao_minutos": 60, "imagem_url": "https://images.pexels.com/photos/10592995/pexels-photo-10592995.jpeg?auto=compress&cs=tinysrgb&w=1200&q=80", "categoria": "manicure"},
+    {"id": "preview-7", "nome": "Spa dos pés", "descricao": "Cuidado e bem-estar para os pés.", "preco": 90, "duracao_minutos": 90, "imagem_url": "https://images.pexels.com/photos/19695950/pexels-photo-19695950.jpeg?auto=compress&cs=tinysrgb&w=1200&q=80", "categoria": "spa"},
+    {"id": "preview-8", "nome": "Pé e mão", "descricao": "Cuidados clássicos para unhas dos pés e das mãos.", "preco": 45, "duracao_minutos": 90, "imagem_url": "https://images.pexels.com/photos/34930135/pexels-photo-34930135.jpeg?auto=compress&cs=tinysrgb&w=1200&q=80", "categoria": "manicure"},
+    {"id": "preview-9", "nome": "Mão", "descricao": "Manicure tradicional.", "preco": 26, "duracao_minutos": 60, "imagem_url": "https://images.pexels.com/photos/4677845/pexels-photo-4677845.jpeg?auto=compress&cs=tinysrgb&w=1200&q=80", "categoria": "manicure"},
+    {"id": "preview-10", "nome": "Pé", "descricao": "Pedicure tradicional.", "preco": 28, "duracao_minutos": 60, "imagem_url": "https://images.pexels.com/photos/34930123/pexels-photo-34930123.jpeg?auto=compress&cs=tinysrgb&w=1200&q=80", "categoria": "manicure"},
+    {"id": "preview-11", "nome": "Pé e mão c/ francesinha", "descricao": "Manicure e pedicure com francesinha.", "preco": 50, "duracao_minutos": 90, "imagem_url": "https://images.pexels.com/photos/13038494/pexels-photo-13038494.jpeg?auto=compress&cs=tinysrgb&w=1200&q=80", "categoria": "manicure"},
+    {"id": "preview-12", "nome": "Pé c/ francesinha", "descricao": "Pedicure com francesinha.", "preco": 33, "duracao_minutos": 60, "imagem_url": "https://images.pexels.com/photos/17056221/pexels-photo-17056221.jpeg?auto=compress&cs=tinysrgb&w=1200&q=80", "categoria": "manicure"},
+    {"id": "preview-13", "nome": "Mão c/ francesinha", "descricao": "Manicure com francesinha.", "preco": 31, "duracao_minutos": 60, "imagem_url": "https://images.pexels.com/photos/34997562/pexels-photo-34997562.jpeg?auto=compress&cs=tinysrgb&w=1200&q=80", "categoria": "manicure"},
+    {"id": "preview-14", "nome": "Mão c/ esmaltação em gel", "descricao": "Manicure com esmaltação em gel.", "preco": 50, "duracao_minutos": 60, "imagem_url": "https://images.pexels.com/photos/34930151/pexels-photo-34930151.jpeg?auto=compress&cs=tinysrgb&w=1200&q=80", "categoria": "manicure"}
   ];
   const previewGallery = [
-    {"titulo": "Unhas delicadas", "categoria": "Unhas em gel", "imagem_url": "assets/hero-unhas-rosas.jpg"},
-    {"titulo": "Francesinha e elegância", "categoria": "Manicure", "imagem_url": "assets/francesinha-delicada.jpg"},
-    {"titulo": "Aplicação de gel", "categoria": "Unhas em gel", "imagem_url": "assets/aplicacao-gel.jpg"},
-    {"titulo": "Ritual de beleza", "categoria": "Inspiração", "imagem_url": "assets/espaco-esmaltes.jpg"},
-    {"titulo": "Nude e rose gold", "categoria": "Manicure", "imagem_url": "assets/manicure-rosada.jpg"},
-    {"titulo": "Cuidado para os pés", "categoria": "Spa", "imagem_url": "assets/spa-esmaltes.jpg"}
+    {"titulo": "Unhas delicadas", "categoria": "Unhas em gel", "imagem_url": "https://images.pexels.com/photos/8377206/pexels-photo-8377206.jpeg?auto=compress&cs=tinysrgb&w=1200&q=80"},
+    {"titulo": "Francesinha e elegância", "categoria": "Manicure", "imagem_url": "https://images.pexels.com/photos/34997562/pexels-photo-34997562.jpeg?auto=compress&cs=tinysrgb&w=1200&q=80"},
+    {"titulo": "Aplicação de gel", "categoria": "Unhas em gel", "imagem_url": "https://images.pexels.com/photos/4677854/pexels-photo-4677854.jpeg?auto=compress&cs=tinysrgb&w=1200&q=80"},
+    {"titulo": "Ritual de beleza", "categoria": "Inspiração", "imagem_url": "https://images.pexels.com/photos/19321234/pexels-photo-19321234.jpeg?auto=compress&cs=tinysrgb&w=1200&q=80"},
+    {"titulo": "Nude e rose gold", "categoria": "Manicure", "imagem_url": "https://images.pexels.com/photos/12355638/pexels-photo-12355638.jpeg?auto=compress&cs=tinysrgb&w=1200&q=80"},
+    {"titulo": "Cuidado para os pés", "categoria": "Spa", "imagem_url": "https://images.pexels.com/photos/34930127/pexels-photo-34930127.jpeg?auto=compress&cs=tinysrgb&w=1200&q=80"}
   ];
   let latestSlotsRequest = 0;
   let bookingInProgress = false;
@@ -97,7 +118,7 @@
     $("#mapFrame").src = `https://maps.google.com/maps?q=${encodeURIComponent(address)}&output=embed`;
     const imageSlots={logo_url:"[data-site-logo]",hero_image_url:"[data-site-hero]",sobre_image_url:"[data-site-sobre]",destaque_image_url:"[data-site-destaque]"};
     for(const [name,selector] of Object.entries(imageSlots)){
-      const raw=String(settings[name]||"").trim();
+      const raw=String(imagemConfiguracao(settings[name]||"")||"").trim();
       if(!raw)continue;
       const isLocal=/^assets\/[a-z0-9_./-]+$/i.test(raw)&&!raw.includes("..");
       const isRemote=/^https:\/\//i.test(raw);
@@ -152,7 +173,7 @@
     }));
   }
   function serviceCard(s) {
-    const image = s.imagem_url || "assets/manicure-rosada.jpg";
+    const image = imagemServico(s);
     const group = classifyService(s.nome);
     return `<article class="service-card" data-service-group="${group}"><div class="service-image"><img src="${escapeAttr(image)}" alt="${escapeAttr(s.nome)}" loading="lazy"></div><h3>${escapeHtml(s.nome)}</h3><p>${escapeHtml(s.descricao || "Um cuidado especial pensado para você.")}</p><div class="service-meta"><span class="service-price">${money(s.preco)}</span><span class="service-duration">${Number(s.duracao_minutos || 30)} min <small>(estim.)</small></span></div><button class="button button-dark" data-book-service="${s.id}">Agendar este serviço ↗</button></article>`;
   }
@@ -185,17 +206,46 @@
     }).join("");
   }
   async function loadGallery() {
+    // As comparações em "beforeAfterGallery" são fotos locais do projeto e
+    // permanecem em destaque mesmo quando a galeria remota é atualizada no painel.
     let rows;
+    let loadError = false;
     if(!db) rows=previewGallery;
     else {
-      const {data,error}=await db.from("galeria").select("*").eq("ativo",true).order("ordem");
-      if(error){$("#galleryGrid").innerHTML='<div class="loading-card">Não foi possível carregar a galeria.</div>';return;}
-      rows=data||[];
+      try {
+        const {data,error}=await db.from("galeria").select("*").eq("ativo",true).order("ordem");
+        if(error) throw error;
+        rows=data||[];
+      } catch(error) {
+        console.warn("Falha ao carregar fotos do Supabase:",error);
+        rows=[];loadError=true;
+      }
     }
-    const categories=[...new Set(rows.map(x=>x.categoria).filter(Boolean))];
-    $("#galleryFilters").innerHTML='<button class="filter active" data-filter="all">Todas</button>'+categories.map(c=>`<button class="filter" data-filter="${escapeAttr(c)}">${escapeHtml(c)}</button>`).join("");
-    $("#galleryGrid").innerHTML=rows.length?rows.map(x=>`<figure class="gallery-item" data-category="${escapeAttr(x.categoria||"")}"><img loading="lazy" src="${escapeAttr(x.imagem_url)}" alt="${escapeAttr(x.titulo||"Inspiração do Studio Beth's Designers")}"><figcaption class="gallery-caption">${escapeHtml(x.titulo||x.categoria||"Studio Beth's Designers")}</figcaption></figure>`).join(""):'<div class="loading-card">As novidades da galeria aparecerão aqui em breve.</div>';
-    $("#galleryFilters").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{ $("#galleryFilters").querySelectorAll("button").forEach(x=>x.classList.remove("active"));b.classList.add("active");$("#galleryGrid").querySelectorAll(".gallery-item").forEach(item=>item.hidden=b.dataset.filter!=="all"&&item.dataset.category!==b.dataset.filter);}));
+    const categories=[...new Set(rows.map(x=>x.categoria).filter(Boolean))].filter(c=>c!=="Antes e depois");
+    const filters=$("#galleryFilters"), gallery=$("#galleryGrid"), comparisons=$("#beforeAfterGallery");
+    filters.innerHTML='<button class="filter active" data-filter="all" type="button">Todas</button>'+
+      '<button class="filter" data-filter="Antes e depois" type="button">Antes e depois</button>'+
+      categories.map(c=>`<button class="filter" data-filter="${escapeAttr(c)}" type="button">${escapeHtml(c)}</button>`).join("");
+    gallery.innerHTML=loadError
+      ? '<div class="loading-card">Não foi possível carregar as inspirações adicionais. Os resultados de antes e depois continuam disponíveis acima.</div>'
+      : rows.length?rows.map(x=>`<figure class="gallery-item" data-category="${escapeAttr(x.categoria||"")}"><img loading="lazy" src="${escapeAttr(imagemGaleria(x))}" alt="${escapeAttr(x.titulo||"Inspiração do Studio Beth's Designers")}"><figcaption class="gallery-caption">${escapeHtml(x.titulo||x.categoria||"Studio Beth's Designers")}${(imagensPadraoAntigas.has(String(x.imagem_url||"")) || String(x.imagem_url||"").startsWith("https://images.pexels.com/")) ? " <small>· Foto de referência</small>" : ""}</figcaption></figure>`).join("")
+      : '<div class="loading-card">As novidades da galeria aparecerão aqui em breve.</div>';
+    function applyGalleryFilter(category){
+      filters.querySelectorAll("button").forEach(btn=>{
+        const active=btn.dataset.filter===category;
+        btn.classList.toggle("active",active);
+        btn.setAttribute("aria-pressed",String(active));
+      });
+      comparisons.hidden=category!=="all"&&category!=="Antes e depois";
+      let visible=0;
+      gallery.querySelectorAll(".gallery-item").forEach(item=>{
+        item.hidden=category!=="all"&&item.dataset.category!==category;
+        if(!item.hidden)visible++;
+      });
+      gallery.hidden=category!=="all"&&visible===0;
+    }
+    filters.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>applyGalleryFilter(b.dataset.filter)));
+    applyGalleryFilter("all");
   }
   function todayLocal(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;}
   $("#bookingDate").min=todayLocal();
